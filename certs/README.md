@@ -22,6 +22,7 @@ This directory contains **self-signed test certificates** for demonstrating and 
 - **DNS Names**: localhost, 127.0.0.1, drawtogether, *.drawtogether.svc.cluster.local
 - **Valid**: 2 years from generation
 - **Algorithm**: RSA 2048-bit, SHA256
+- **Enhanced key usage**: server and client authentication, as mutual TLS (the default) requires
 
 ## Usage
 
@@ -74,9 +75,10 @@ background and uses the usable certificate that was issued most recently (latest
 for new connections. To rotate, copy the new `.pfx` into the folder. No restart, no config change.
 All `.pfx` files in the folder must share the one `CertificatePassword`.
 
-The committed `akka-node.pfx` only allows server authentication, so a folder rejects it:
-with mutual TLS (the default) a certificate must allow both server and client authentication.
-Make your own test certificates instead, for example with OpenSSL:
+With mutual TLS (the default), a certificate in a folder must allow both server and client
+authentication, or the node skips it with a warning. The committed `akka-node.pfx` and certificates
+from `scripts/generate-certs.ps1` allow both. To try a rotation you need two certificates, for
+example made with OpenSSL:
 
 ```bash
 mkdir -p /tmp/akka-tls && cd /tmp/akka-tls
@@ -115,4 +117,23 @@ openssl s_client -connect localhost:<port> </dev/null 2>/dev/null | openssl x509
 
 Open connections keep the old certificate until they close. Remove the old `.pfx` whenever you like.
 Since validation is off for these self-signed test certificates (`ValidateCertificates = false`),
-nodes on the old and new certificate keep talking during the change.
+nodes on the old and new certificate keep talking during the change. With validation on, make sure
+every node trusts the new certificate before you add it anywhere; see
+[Rotating TLS Certificates](https://getakka.net/articles/remoting/certificate-rotation.html).
+
+### In Kubernetes
+
+The manifests in `k8s/` mount the `akka-tls-cert` secret at `/certs` and set `CertificatePath` to
+that folder. A secret mounted this way is a folder of symbolic links, which the node follows.
+To rotate, update the secret in place (`k8s/deploy.ps1` does this with `kubectl apply`) and add the
+new certificate as another key, for example:
+
+```bash
+kubectl create secret generic akka-tls-cert -n drawtogether \
+  --from-file=akka-node.pfx=cert-a.pfx --from-file=akka-node-2.pfx=cert-b.pfx \
+  --dry-run=client -o yaml | kubectl apply -f -
+```
+
+The kubelet refreshes the mounted files within a minute or two, and each node then uses the newer
+certificate for new connections. Don't delete and recreate the secret: pods that start while it is
+missing cannot mount it.

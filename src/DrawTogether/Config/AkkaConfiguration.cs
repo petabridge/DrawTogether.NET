@@ -49,11 +49,10 @@ public static class AkkaConfiguration
                     },
                     clusterConfigure: c => c.Roles = [roleName]);
 
-                // The plugin sets up remoting without TLS. A second WithRemoting call adds
-                // only the TLS settings on top of the plugin's host and port.
+                // The plugin sets up remoting without TLS; layer the TLS settings on top.
                 if (akkaSettings.TlsSettings is { Enabled: true } tls)
                 {
-                    builder.WithRemoting(new RemoteOptions { EnableSsl = true, Ssl = BuildSslOptions(tls) });
+                    builder.WithRemoteTls(tls);
                 }
             }
             else
@@ -217,7 +216,18 @@ public static class AkkaConfiguration
         }
     }
 
-    private static SslOptions BuildSslOptions(TlsSettings tlsSettings)
+    /// <summary>
+    /// Turns TLS on for remoting that was configured elsewhere, such as by the Akka.Aspire plugin.
+    /// The <see cref="RemoteOptions"/> passed here set only the TLS settings, so the host and port
+    /// from the earlier <c>WithRemoting</c> call stay as they are.
+    /// </summary>
+    internal static AkkaConfigurationBuilder WithRemoteTls(this AkkaConfigurationBuilder builder,
+        TlsSettings tlsSettings)
+    {
+        return builder.WithRemoting(new RemoteOptions { EnableSsl = true, Ssl = BuildSslOptions(tlsSettings) });
+    }
+
+    internal static SslOptions BuildSslOptions(TlsSettings tlsSettings)
     {
         var ssl = new SslOptions { SuppressValidation = !tlsSettings.ValidateCertificates };
 

@@ -121,24 +121,15 @@ if ($LASTEXITCODE -eq 0) {
 $certPath = Join-Path (Join-Path (Split-Path $scriptDir -Parent) "certs") "akka-node.pfx"
 if (Test-Path $certPath) {
     Write-Host "Creating/updating TLS secret from certificate..." -ForegroundColor Yellow
-    # Check if secret exists
-    $ErrorActionPreference = "Continue"
-    kubectl get secret akka-tls-cert -n $namespace 2>$null | Out-Null
-    $secretExists = $LASTEXITCODE -eq 0
-    $ErrorActionPreference = "Stop"
-
-    if ($secretExists) {
-        # Delete existing secret to update it
-        kubectl delete secret akka-tls-cert -n $namespace 2>$null | Out-Null
-    }
-
-    # Create the secret
+    # Update the secret in place rather than deleting it: running nodes read /certs as a folder
+    # and pick up a renewed certificate from the mounted secret without a restart.
     kubectl create secret generic akka-tls-cert `
         --from-file=akka-node.pfx=$certPath `
-        --namespace=$namespace
+        --namespace=$namespace `
+        --dry-run=client -o yaml | kubectl apply -f -
 
     if ($LASTEXITCODE -eq 0) {
-        Write-Host "TLS secret 'akka-tls-cert' created successfully" -ForegroundColor Green
+        Write-Host "TLS secret 'akka-tls-cert' created/updated successfully" -ForegroundColor Green
     } else {
         Write-Warning "Failed to create TLS secret - pods may not start if TLS is enabled"
     }
