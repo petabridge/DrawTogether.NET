@@ -9,7 +9,7 @@ public class DrawTogetherFixture : IAsyncLifetime
     
     public DistributedApplication App => _app ?? throw new InvalidOperationException("Application not initialized");
     
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         var builder = await DistributedApplicationTestingBuilder.CreateAsync<Projects.DrawTogether_AppHost>([
             "DrawTogether:UseVolumes=false",
@@ -30,7 +30,7 @@ public class DrawTogetherFixture : IAsyncLifetime
         await _app.ResourceNotifications.WaitForResourceHealthyAsync("DrawTogether", cts.Token);
     }
 
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         if (_app is not null)
         {

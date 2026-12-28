@@ -2,7 +2,6 @@
 
     <ItemGroup>
       <PackageReference Include="FluentEmail.Mailgun" />
-      <PackageReference Include="FluentEmail.Razor" />
       <PackageReference Include="Microsoft.AspNetCore.Identity.UI" />
     </ItemGroup>
 

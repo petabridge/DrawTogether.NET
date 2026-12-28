@@ -1,13 +1,12 @@
 using Akka.Streams;
 using Akka.Streams.Dsl;
-using Akka.TestKit.Xunit2;
+using Akka.TestKit.Xunit;
 using DrawTogether.Actors.Local;
 using DrawTogether.Entities;
 using DrawTogether.Entities.Drawings;
 using DrawTogether.Entities.Drawings.Messages;
 using DrawTogether.Entities.Users;
 using System.Collections.Immutable;
-using Xunit.Abstractions;
 
 namespace DrawTogether.Tests
 {
