@@ -83,8 +83,10 @@ spec:
         # TLS Configuration for Akka.Remote
         - name: AkkaSettings__TlsSettings__Enabled
           value: "true"
+        # A folder, so a renewed certificate added to the akka-tls-cert secret is picked up
+        # without a restart. See certs/README.md.
         - name: AkkaSettings__TlsSettings__CertificatePath
-          value: "/certs/akka-node.pfx"
+          value: "/certs"
         - name: AkkaSettings__TlsSettings__CertificatePassword
           value: "Test123!"
         - name: AkkaSettings__TlsSettings__ValidateCertificates

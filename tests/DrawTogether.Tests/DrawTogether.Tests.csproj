@@ -22,6 +22,11 @@
     </ItemGroup>
 
     <ItemGroup>
+        <!-- Self-signed test certificate (server + client authentication) for the TLS specs -->
+        <None Include="..\..\certs\akka-node.pfx" Link="certs\akka-node.pfx" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+
+    <ItemGroup>
       <ProjectReference Include="..\..\src\DrawTogether\DrawTogether.csproj" />
     </ItemGroup>
 

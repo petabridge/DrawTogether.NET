@@ -52,6 +52,10 @@
     </ItemGroup>
 
     <ItemGroup>
+        <InternalsVisibleTo Include="DrawTogether.Tests" />
+    </ItemGroup>
+
+    <ItemGroup>
       <ProjectReference Include="..\DrawTogether.Actors\DrawTogether.Actors.csproj" />
       <ProjectReference Include="..\DrawTogether.Email\DrawTogether.Email.csproj" />
     </ItemGroup>
