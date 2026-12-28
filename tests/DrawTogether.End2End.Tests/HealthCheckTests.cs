@@ -29,12 +29,12 @@ public class HealthCheckTests
     public async Task HealthzEndpoint_ShouldReturnHealthy()
     {
         // Act
-        var response = await _httpClient.GetAsync("/healthz");
+        var response = await _httpClient.GetAsync("/healthz", TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
-        var content = await response.Content.ReadAsStringAsync();
+        var content = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
         var healthReport = JsonSerializer.Deserialize<HealthReportResponse>(content, new JsonSerializerOptions
         {
             PropertyNameCaseInsensitive = true
@@ -53,12 +53,12 @@ public class HealthCheckTests
     public async Task HealthzLiveEndpoint_ShouldReturnHealthy()
     {
         // Act
-        var response = await _httpClient.GetAsync("/healthz/live");
+        var response = await _httpClient.GetAsync("/healthz/live", TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
-        var content = await response.Content.ReadAsStringAsync();
+        var content = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
         var healthReport = JsonSerializer.Deserialize<HealthReportResponse>(content, new JsonSerializerOptions
         {
             PropertyNameCaseInsensitive = true
@@ -80,12 +80,12 @@ public class HealthCheckTests
     public async Task HealthzReadyEndpoint_ShouldReturnHealthy()
     {
         // Act
-        var response = await _httpClient.GetAsync("/healthz/ready");
+        var response = await _httpClient.GetAsync("/healthz/ready", TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
-        var content = await response.Content.ReadAsStringAsync();
+        var content = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
         var healthReport = JsonSerializer.Deserialize<HealthReportResponse>(content, new JsonSerializerOptions
         {
             PropertyNameCaseInsensitive = true

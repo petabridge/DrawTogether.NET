@@ -29,7 +29,6 @@ public static class ServiceCollectionExtensions
         services.Configure<EmailSettings>(configuration.GetSection("EmailSettings"));
 
         services.AddFluentEmail(configuration["EmailSettings:FromAddress"], configuration["EmailSettings:FromName"])
-            .AddRazorRenderer()
             .AddMailGunSender(configuration["EmailSettings:MailgunDomain"],
                 configuration["EmailSettings:MailgunApiKey"]);
 

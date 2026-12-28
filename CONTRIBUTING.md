@@ -6,7 +6,7 @@ Thank you for your interest in contributing to DrawTogether.NET! This guide will
 
 ### Prerequisites
 
-- [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
 - [Docker Desktop](https://www.docker.com/products/docker-desktop) (for running dependencies via Aspire)
 - [Git](https://git-scm.com/)
 

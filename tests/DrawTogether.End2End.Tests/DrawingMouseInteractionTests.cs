@@ -1,6 +1,5 @@
 using DrawTogether.End2End.Tests.Util;
 using Microsoft.Playwright;
-using Xunit.Abstractions;
 using static DrawTogether.End2End.Tests.Util.DrawTogetherPlaywrightHelpers;
 
 namespace DrawTogether.End2End.Tests;
@@ -20,7 +19,7 @@ public class DrawingMouseInteractionTests : IAsyncLifetime
         _output = output;
     }
     
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         _playwright = await Playwright.CreateAsync();
         _browser = await _playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions
@@ -33,7 +32,7 @@ public class DrawingMouseInteractionTests : IAsyncLifetime
         });
     }
     
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         await _context.DisposeAsync();
         await _browser.DisposeAsync();
